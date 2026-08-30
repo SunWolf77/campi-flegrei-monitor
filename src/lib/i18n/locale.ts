@@ -1,6 +1,7 @@
 /**
  * Locale detection + sticky preference.
- * Default: it for navigator it-*, else en. ?lang=it|en overrides and sticks.
+ * Italian-first civic desk. ?lang=it|en and stored preference override.
+ * English is opt-in via the IT/EN toggle — Campania users should not have to hunt for it.
  */
 
 import type { Locale } from "./messages";
@@ -8,18 +9,16 @@ import type { Locale } from "./messages";
 const LANG_KEY = "ses-cf-lang";
 
 export function detectLocale(): Locale {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "it";
   try {
     const q = new URLSearchParams(window.location.search).get("lang");
     if (q === "it" || q === "en") return q;
     const stored = window.localStorage.getItem(LANG_KEY);
     if (stored === "it" || stored === "en") return stored;
-    const nav = (navigator.language || "").toLowerCase();
-    if (nav.startsWith("it")) return "it";
   } catch {
     /* */
   }
-  return "en";
+  return "it";
 }
 
 export function getStoredLocale(): Locale | null {

@@ -140,7 +140,11 @@ export function MonitorApp({ initial }: Props) {
 
   const [data, setData] = useState<CatalogPayload>(safeInitial);
   const handoff = useMemo(() => parseSesHandoff(), []);
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    const loc = detectLocale();
+    applyDocumentLang(loc);
+    return loc;
+  });
   const [offlineBanner, setOfflineBanner] = useState(false);
   const [fromSes, setFromSes] = useState(handoff.fromSes);
   const [nodeId, setNodeId] = useState<FocusNodeId>(() => {
@@ -514,11 +518,9 @@ export function MonitorApp({ initial }: Props) {
 
           <PulseStrip continuum={continuum} intensity={intensity} newSincePoll={newSincePoll} rate6h={swarm.rate6h} locale={locale} className="w-full min-w-0 border-0 bg-transparent px-0 py-0" />
 
-          {!headerCollapsed && (
-            <div className="pt-1">
-              <AlertHonestyStrip node={node} locale={locale} />
-            </div>
-          )}
+          <div className="pt-1">
+            <AlertHonestyStrip node={node} locale={locale} compact={headerCollapsed} />
+          </div>
 
           {(isIngvGossipNode(nodeId) || !headerCollapsed) && (
             <div className="pt-1">

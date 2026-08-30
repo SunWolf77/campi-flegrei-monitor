@@ -8,16 +8,40 @@ type Props = {
   node: FocusNode;
   locale: Locale;
   className?: string;
+  /** One-line unrest note for collapsed chrome — still bilingual. */
+  compact?: boolean;
 };
 
 /**
  * Always-visible alert context + bilingual non-forecast honesty.
  * Not a Civil Protection product — links out to OV/PC.
  */
-export function AlertHonestyStrip({ node, locale, className }: Props) {
+export function AlertHonestyStrip({ node, locale, className, compact }: Props) {
   const officialHref =
     node.volcano?.officialMapUrl ?? "https://www.ov.ingv.it/";
   const statusNote = statusNoteForNode(locale, node.id);
+
+  if (compact) {
+    return (
+      <div
+        className={cn(
+          "flex items-start gap-1.5 rounded-md border border-warn/30 bg-warn/5 px-2 py-1",
+          className,
+        )}
+        role="region"
+        aria-label={t(locale, "alertTitle")}
+      >
+        <Shield
+          className="mt-0.5 size-3.5 shrink-0 text-warn"
+          aria-hidden
+        />
+        <p className="min-w-0 text-[11px] leading-snug text-foreground/90">
+          <span className="font-semibold">{t(locale, "alertTitle")}. </span>
+          {statusNote}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div
